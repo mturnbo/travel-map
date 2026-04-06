@@ -59,32 +59,9 @@
 
   &:active { cursor: grabbing; }
 
-  :global(.ocean) {
-    fill: #1a3a5c;
-  }
-
-  :global(.country) {
-    fill: #4a7fa5;
-    stroke: none;
-    transition: fill 0.15s ease;
+  .country {
     cursor: pointer;
-
-    &:hover {
-      fill: #6fa8d0;
-    }
-
-    &.visited {
-      fill: #22c55e;
-
-      &:hover { fill: #16a34a; }
-    }
-  }
-
-  :global(.borders) {
-    fill: none;
-    stroke: #1a3a5c;
-    stroke-width: 0.5px;
-    pointer-events: none;
+    transition: fill 0.15s ease;
   }
 }
 

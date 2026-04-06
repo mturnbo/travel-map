@@ -1,12 +1,13 @@
 import {
   Component,
   ElementRef,
-  OnInit,
+  AfterViewInit,
   computed,
   inject,
   signal,
   viewChild,
   ChangeDetectionStrategy,
+  ViewEncapsulation,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,6 @@ import * as d3 from 'd3';
 import * as topojson from 'topojson-client';
 import { Topology, GeometryCollection } from 'topojson-specification';
 import { TravelService } from '../../core/services/travel.service';
-import { TooltipModule } from 'primeng/tooltip';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
@@ -26,14 +26,23 @@ interface CountryFeature {
   properties: Record<string, unknown>;
 }
 
+const COLOR_DEFAULT  = '#4a7fa5';
+const COLOR_HOVER    = '#6fa8d0';
+const COLOR_VISITED  = '#22c55e';
+const COLOR_VISITED_HOVER = '#16a34a';
+const COLOR_OCEAN    = '#1a3a5c';
+const COLOR_BORDER   = '#0f2744';
+
 @Component({
   selector: 'app-map',
   standalone: true,
+  // ViewEncapsulation.None is required so that D3-added SVG elements
+  // (which have no Angular attribute selector) still receive component styles.
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
-    TooltipModule,
     ButtonModule,
     DialogModule,
     TextareaModule,
@@ -42,7 +51,7 @@ interface CountryFeature {
   templateUrl: './map.component.html',
   styleUrl: './map.component.scss',
 })
-export class MapComponent implements OnInit {
+export class MapComponent implements AfterViewInit {
   private readonly travelService = inject(TravelService);
 
   private svgEl = viewChild<ElementRef<SVGSVGElement>>('mapSvg');
@@ -50,11 +59,8 @@ export class MapComponent implements OnInit {
   readonly selectedCountry = signal<CountryFeature | null>(null);
   readonly dialogVisible = signal(false);
   readonly notesDraft = signal('');
-  readonly hoveredId = signal<string | null>(null);
   readonly isLoading = signal(true);
-  readonly projectionType = signal<'natural' | 'mercator' | 'orthographic'>(
-    'natural'
-  );
+  readonly projectionType = signal<'natural' | 'mercator' | 'orthographic'>('natural');
 
   readonly visitedCount = this.travelService.visitedCount;
   readonly isSelectedVisited = computed(() => {
@@ -68,7 +74,11 @@ export class MapComponent implements OnInit {
   private path!: d3.GeoPath;
   private worldData!: Topology;
 
-  async ngOnInit(): Promise<void> {
+  ngAfterViewInit(): void {
+    this.loadAndRender();
+  }
+
+  private async loadAndRender(): Promise<void> {
     const data = await d3.json<Topology>('/countries-110m.json');
     if (!data) return;
     this.worldData = data;
@@ -80,18 +90,17 @@ export class MapComponent implements OnInit {
     const host = this.svgEl()?.nativeElement;
     if (!host) return;
 
-    const width = host.clientWidth || 960;
+    const width  = host.clientWidth  || 960;
     const height = host.clientHeight || 500;
 
     this.svg = d3.select(host).attr('viewBox', `0 0 ${width} ${height}`);
     this.svg.selectAll('*').remove();
 
-    // Ocean background
     this.svg
       .append('rect')
       .attr('width', width)
       .attr('height', height)
-      .attr('class', 'ocean');
+      .attr('fill', COLOR_OCEAN);
 
     this.g = this.svg.append('g');
     this.buildProjection(width, height);
@@ -102,18 +111,15 @@ export class MapComponent implements OnInit {
   private buildProjection(width: number, height: number): void {
     const type = this.projectionType();
     if (type === 'mercator') {
-      this.projection = d3
-        .geoMercator()
+      this.projection = d3.geoMercator()
         .scale(width / 2 / Math.PI)
         .translate([width / 2, height / 2]);
     } else if (type === 'orthographic') {
-      this.projection = d3
-        .geoOrthographic()
+      this.projection = d3.geoOrthographic()
         .scale(Math.min(width, height) / 2 - 10)
         .translate([width / 2, height / 2]);
     } else {
-      this.projection = d3
-        .geoNaturalEarth1()
+      this.projection = d3.geoNaturalEarth1()
         .scale(width / 2 / Math.PI)
         .translate([width / 2, height / 2]);
     }
@@ -132,13 +138,21 @@ export class MapComponent implements OnInit {
       .join('path')
       .attr('class', 'country')
       .attr('d', (d) => this.path(d as unknown as d3.GeoPermissibleObjects) ?? '')
-      .attr('data-id', (d) => d.id)
-      .classed('visited', (d) => this.travelService.isVisited(String(d.id)))
+      .attr('fill', (d) =>
+        this.travelService.isVisited(String(d.id)) ? COLOR_VISITED : COLOR_DEFAULT
+      )
       .on('click', (_event, d) => this.onCountryClick(d))
-      .on('mouseover', (_event, d) => this.hoveredId.set(String(d.id)))
-      .on('mouseout', () => this.hoveredId.set(null));
+      .on('mouseover', (_event, d) => {
+        const visited = this.travelService.isVisited(String(d.id));
+        d3.select(_event.currentTarget as SVGPathElement)
+          .attr('fill', visited ? COLOR_VISITED_HOVER : COLOR_HOVER);
+      })
+      .on('mouseout', (_event, d) => {
+        const visited = this.travelService.isVisited(String(d.id));
+        d3.select(_event.currentTarget as SVGPathElement)
+          .attr('fill', visited ? COLOR_VISITED : COLOR_DEFAULT);
+      });
 
-    // Country borders
     this.g
       .append('path')
       .datum(
@@ -148,7 +162,10 @@ export class MapComponent implements OnInit {
           (a, b) => a !== b
         )
       )
-      .attr('class', 'borders')
+      .attr('fill', 'none')
+      .attr('stroke', COLOR_BORDER)
+      .attr('stroke-width', '0.5')
+      .attr('pointer-events', 'none')
       .attr('d', this.path as unknown as (d: d3.GeoPermissibleObjects) => string);
   }
 
@@ -156,13 +173,8 @@ export class MapComponent implements OnInit {
     const zoom = d3
       .zoom<SVGSVGElement, unknown>()
       .scaleExtent([1, 8])
-      .translateExtent([
-        [0, 0],
-        [width, height],
-      ])
-      .on('zoom', (event) => {
-        this.g.attr('transform', event.transform);
-      });
+      .translateExtent([[0, 0], [width, height]])
+      .on('zoom', (event) => this.g.attr('transform', event.transform));
 
     this.svg.call(zoom);
   }
@@ -171,7 +183,9 @@ export class MapComponent implements OnInit {
     if (!this.g) return;
     this.g
       .selectAll<SVGPathElement, CountryFeature>('path.country')
-      .classed('visited', (d) => this.travelService.isVisited(String(d.id)));
+      .attr('fill', (d) =>
+        this.travelService.isVisited(String(d.id)) ? COLOR_VISITED : COLOR_DEFAULT
+      );
   }
 
   onCountryClick(feature: CountryFeature): void {
