@@ -1,0 +1,128 @@
+<div class="travel-log">
+
+  <!-- ── Add / Edit Form ──────────────────────────────────────────────── -->
+  <section class="log-form">
+    <h3 class="form-title">
+      @if (editMode()) {
+        <i class="pi pi-pencil"></i> Edit Visit
+      } @else {
+        <i class="pi pi-plus-circle"></i> Add Visit
+      }
+    </h3>
+
+    <!-- Country: read-only label in edit mode, autocomplete in add mode -->
+    @if (editMode()) {
+      <div class="editing-country">
+        <span class="flag-lg">{{ flag(editingCountry()?.alpha2 ?? '') }}</span>
+        <span class="country-label">{{ editingCountry()?.name }}</span>
+      </div>
+    } @else {
+      <div class="field">
+        <label class="field-label">Country</label>
+        <p-autocomplete
+          [ngModel]="formCountry()"
+          (ngModelChange)="formCountry.set($event)"
+          [suggestions]="suggestions()"
+          (completeMethod)="onComplete($event)"
+          field="name"
+          placeholder="Search country…"
+          [minLength]="1"
+          [forceSelection]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full" />
+      </div>
+    }
+
+    <!-- Year + Month -->
+    <div class="field field-row">
+      <div class="field-half">
+        <label class="field-label">Year</label>
+        <p-select
+          [ngModel]="formYear()"
+          (ngModelChange)="formYear.set($event)"
+          [options]="yearOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Year"
+          styleClass="w-full" />
+      </div>
+      <div class="field-half">
+        <label class="field-label">Month</label>
+        <p-select
+          [ngModel]="formMonth()"
+          (ngModelChange)="formMonth.set($event)"
+          [options]="monthOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Month"
+          styleClass="w-full" />
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="field">
+      <label class="field-label">Notes</label>
+      <textarea
+        pTextarea
+        rows="3"
+        placeholder="Write your memories…"
+        [ngModel]="formNotes()"
+        (ngModelChange)="formNotes.set($event)"
+        class="w-full notes-area">
+      </textarea>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button
+        pButton
+        [label]="editMode() ? 'Save Changes' : 'Add Visit'"
+        [severity]="editMode() ? 'primary' : 'success'"
+        [disabled]="!canSubmit()"
+        (click)="submit()"
+        class="flex-1">
+      </button>
+
+      @if (editMode()) {
+        <button pButton label="Remove" severity="danger" (click)="remove()"></button>
+        <button pButton label="Cancel" severity="secondary" (click)="cancel()"></button>
+      }
+    </div>
+  </section>
+
+  <!-- ── Visited Countries List ────────────────────────────────────────── -->
+  <section class="visited-section">
+    <h3 class="section-title">
+      <i class="pi pi-map-marker"></i>
+      {{ visitedCount() }} {{ visitedCount() === 1 ? 'Country' : 'Countries' }} Visited
+    </h3>
+
+    @if (visitedCount() === 0) {
+      <div class="empty-hint">
+        <i class="pi pi-globe"></i>
+        <p>No visits yet. Search for a country above to get started.</p>
+      </div>
+    } @else {
+      <ul class="visit-list">
+        @for (entry of sortedEntries(); track entry.countryId) {
+          <li
+            class="visit-item"
+            [class.visit-item--active]="selectedId() === entry.countryId"
+            (click)="selectEntry(entry.countryId)">
+            <span class="item-flag">{{ flag(countryAlpha2(entry.countryId)) }}</span>
+            <div class="item-info">
+              <span class="item-name">{{ countryName(entry.countryId) }}</span>
+              @if (entry.year) {
+                <span class="item-date">
+                  {{ monthLabel(entry.month) }}{{ entry.month ? ' ' : '' }}{{ entry.year }}
+                </span>
+              }
+            </div>
+            <i class="pi pi-chevron-right item-chevron"></i>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+</div>

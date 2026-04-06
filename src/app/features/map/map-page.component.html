@@ -1,0 +1,43 @@
+<div class="map-page">
+
+  <!-- ── Left panel ── -->
+  <aside class="log-panel">
+    <app-travel-log
+      [selectedId]="selectedId()"
+      (selectedIdChange)="onSelectedIdChange($event)" />
+  </aside>
+
+  <!-- ── Right: map + projection toolbar ── -->
+  <div class="map-panel">
+    <div class="projection-bar">
+      <button
+        pButton
+        size="small"
+        label="Natural Earth"
+        [class.p-button-outlined]="projType() !== 'natural'"
+        (click)="setProjection('natural')">
+      </button>
+      <button
+        pButton
+        size="small"
+        label="Mercator"
+        [class.p-button-outlined]="projType() !== 'mercator'"
+        (click)="setProjection('mercator')">
+      </button>
+      <button
+        pButton
+        size="small"
+        label="Globe"
+        [class.p-button-outlined]="projType() !== 'orthographic'"
+        (click)="setProjection('orthographic')">
+      </button>
+    </div>
+
+    <div class="map-canvas-wrap">
+      <app-map
+        [highlightedId]="selectedId()"
+        (countryClick)="onCountryClick($event)" />
+    </div>
+  </div>
+
+</div>

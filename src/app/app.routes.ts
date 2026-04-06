@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: 'map',
     loadComponent: () =>
-      import('./features/map/map.component').then(m => m.MapComponent),
+      import('./features/map/map-page.component').then(m => m.MapPageComponent),
   },
   {
     path: 'stats',
