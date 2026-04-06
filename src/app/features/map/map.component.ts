@@ -82,7 +82,7 @@ export class MapComponent implements AfterViewInit {
   }
 
   private async loadAndRender(): Promise<void> {
-    const data = await d3.json<Topology>('/countries-110m.json');
+    const data = await d3.json<Topology>('/countries-50m.json');
     if (!data) return;
     this.worldData = data;
     this.isLoading.set(false);

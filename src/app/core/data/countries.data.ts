@@ -173,6 +173,7 @@ export const COUNTRIES: CountryInfo[] = [
   { id: '894', name: 'Zambia', alpha2: 'ZM' },
   { id: '716', name: 'Zimbabwe', alpha2: 'ZW' },
   { id: '051', name: 'Armenia', alpha2: 'AM' },
+  { id: '533', name: 'Aruba', alpha2: 'AW' },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 export const COUNTRY_MAP = new Map<string, CountryInfo>(
