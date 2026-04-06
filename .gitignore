@@ -20,7 +20,8 @@ yarn-debug.log*
 yarn-error.log*
 
 
-### Cache ###
+### Build / Cache ###
+dist
 .eslintcache
 .angular
 
