@@ -1,0 +1,88 @@
+<div class="map-page">
+  <div class="map-toolbar">
+    <span class="visited-badge">
+      <i class="pi pi-map-marker"></i>
+      {{ visitedCount() }} countries visited
+    </span>
+    <div class="projection-controls">
+      <button
+        pButton
+        size="small"
+        [class.p-button-outlined]="projectionType() !== 'natural'"
+        (click)="changeProjection('natural')"
+        label="Natural Earth">
+      </button>
+      <button
+        pButton
+        size="small"
+        [class.p-button-outlined]="projectionType() !== 'mercator'"
+        (click)="changeProjection('mercator')"
+        label="Mercator">
+      </button>
+      <button
+        pButton
+        size="small"
+        [class.p-button-outlined]="projectionType() !== 'orthographic'"
+        (click)="changeProjection('orthographic')"
+        label="Globe">
+      </button>
+    </div>
+  </div>
+
+  <div class="map-container">
+    @if (isLoading()) {
+      <div class="map-loading">
+        <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+        <p>Loading world map…</p>
+      </div>
+    }
+    <svg #mapSvg class="world-svg"></svg>
+  </div>
+
+  <p-dialog
+    [header]="selectedCountry()?.name ?? 'Country ' + selectedCountry()?.id"
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    styleClass="country-dialog"
+    [style]="{ width: '420px' }">
+
+    <div class="dialog-body">
+      <div class="dialog-status">
+        <p-tag
+          [value]="isSelectedVisited() ? 'Visited' : 'Not visited'"
+          [severity]="isSelectedVisited() ? 'success' : 'secondary'">
+        </p-tag>
+      </div>
+
+      <div class="notes-section">
+        <label for="notes" class="notes-label">Travel notes</label>
+        <textarea
+          pTextarea
+          id="notes"
+          rows="4"
+          [value]="notesDraft()"
+          (input)="notesDraft.set($any($event.target).value)"
+          placeholder="Write your memories…"
+          class="notes-input">
+        </textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button
+        pButton
+        [label]="isSelectedVisited() ? 'Remove from map' : 'Mark as visited'"
+        [severity]="isSelectedVisited() ? 'danger' : 'success'"
+        (click)="toggleVisited()">
+      </button>
+      <button
+        pButton
+        label="Save notes"
+        severity="secondary"
+        (click)="saveNotes()">
+      </button>
+    </ng-template>
+  </p-dialog>
+</div>
