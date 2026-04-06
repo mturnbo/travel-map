@@ -128,6 +128,7 @@ export class TravelLogComponent {
         month: this.formMonth(),
         notes: this.formNotes(),
       });
+      this.selectedIdChange.emit(null);
     } else {
       const country = this.formCountry();
       if (!country) return;

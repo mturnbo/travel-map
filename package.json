@@ -1,55 +1,14 @@
 {
-  "name": "travel-map",
-  "version": "0.0.0",
+  "name": "TravelMap",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/index.js",
   "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "build": "tsc"
   },
-  "prettier": {
-    "printWidth": 100,
-    "singleQuote": true,
-    "overrides": [
-      {
-        "files": "*.html",
-        "options": {
-          "parser": "angular"
-        }
-      }
-    ]
-  },
-  "private": true,
-  "packageManager": "pnpm@10.33.0",
-  "dependencies": {
-    "@angular/animations": "^21.2.7",
-    "@angular/common": "^21.1.0",
-    "@angular/compiler": "^21.1.0",
-    "@angular/core": "^21.1.0",
-    "@angular/forms": "^21.1.0",
-    "@angular/platform-browser": "^21.1.0",
-    "@angular/router": "^21.1.0",
-    "@primeng/themes": "^21.0.4",
-    "@primeuix/themes": "^2.0.3",
-    "chart.js": "^4.5.1",
-    "d3": "^7.9.0",
-    "primeicons": "^7.0.0",
-    "primeng": "^21.1.5",
-    "rxjs": "~7.8.0",
-    "topojson-client": "^3.1.0",
-    "tslib": "^2.3.0",
-    "world-atlas": "^2.0.2"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "@angular/build": "^21.1.5",
-    "@angular/cli": "^21.1.5",
-    "@angular/compiler-cli": "^21.1.0",
-    "@types/d3": "^7.4.3",
-    "@types/topojson-client": "^3.1.5",
-    "@types/topojson-specification": "^1.0.5",
-    "jsdom": "^27.1.0",
-    "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
-  }
+    "typescript": "^5.5.3"
+  },
+  "private": true
 }

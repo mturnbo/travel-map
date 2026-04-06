@@ -29,7 +29,14 @@
           [minLength]="1"
           [forceSelection]="true"
           styleClass="w-full"
-          inputStyleClass="w-full" />
+          inputStyleClass="w-full">
+          <ng-template #item let-country>
+            <span class="ac-item">
+              <span class="ac-flag">{{ flag(country.alpha2) }}</span>
+              <span>{{ country.name }}</span>
+            </span>
+          </ng-template>
+        </p-autocomplete>
       </div>
     }
 
