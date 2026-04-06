@@ -1,4 +1,5 @@
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { SlicePipe } from '@angular/common';
 import { TravelService } from '../../core/services/travel.service';
 import { CardModule } from 'primeng/card';
 import { ChartModule } from 'primeng/chart';
@@ -14,7 +15,7 @@ interface ContinentStat {
   selector: 'app-stats',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardModule, ChartModule, TableModule, TagModule],
+  imports: [SlicePipe, CardModule, ChartModule, TableModule, TagModule],
   templateUrl: './stats.component.html',
   styleUrl: './stats.component.scss',
 })
