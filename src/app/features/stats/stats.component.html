@@ -1,0 +1,69 @@
+<div class="stats-page">
+  <h2 class="stats-title">Your Travel Statistics</h2>
+
+  <div class="stat-cards">
+    <p-card styleClass="stat-card stat-card--primary">
+      <div class="stat-value">{{ visitedCount() }}</div>
+      <div class="stat-label">Countries Visited</div>
+    </p-card>
+
+    <p-card styleClass="stat-card">
+      <div class="stat-value">{{ continentStats().length }}</div>
+      <div class="stat-label">Continents Explored</div>
+    </p-card>
+
+    <p-card styleClass="stat-card">
+      <div class="stat-value">{{ entries().length > 0 ? ((visitedCount() / 195) * 100).toFixed(1) : '0.0' }}%</div>
+      <div class="stat-label">of the World</div>
+    </p-card>
+  </div>
+
+  @if (visitedCount() === 0) {
+    <div class="empty-state">
+      <i class="pi pi-globe"></i>
+      <p>No countries visited yet. Head to the Map tab and start marking your adventures!</p>
+    </div>
+  } @else {
+    <div class="stats-content">
+      <p-card header="Visits by Continent" styleClass="chart-card">
+        <div class="chart-wrapper">
+          <p-chart
+            type="doughnut"
+            [data]="chartData()"
+            [options]="chartOptions">
+          </p-chart>
+        </div>
+      </p-card>
+
+      <p-card header="Continent Breakdown" styleClass="breakdown-card">
+        <div class="continent-list">
+          @for (stat of continentStats(); track stat.continent) {
+            <div class="continent-row">
+              <span class="continent-name">{{ stat.continent }}</span>
+              <p-tag [value]="stat.count + ' ' + (stat.count === 1 ? 'country' : 'countries')" severity="success"></p-tag>
+            </div>
+          }
+        </div>
+      </p-card>
+
+      <p-card header="Recently Added" styleClass="recent-card">
+        <p-table [value]="recentEntries()" [rows]="10" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Country ID</th>
+              <th>Date Added</th>
+              <th>Notes</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-entry>
+            <tr>
+              <td>{{ entry.countryId }}</td>
+              <td>{{ entry.visitedAt | slice:0:10 }}</td>
+              <td>{{ entry.notes || '—' }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </div>
+  }
+</div>
