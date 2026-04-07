@@ -20,11 +20,11 @@
       <div class="field">
         <label class="field-label">Country</label>
         <p-autocomplete
-          [ngModel]="formCountry()"
-          (ngModelChange)="formCountry.set($event)"
+          [ngModel]="formCountryInput()"
+          (ngModelChange)="onCountryInputChange($event)"
+          (onSelect)="onCountrySelect($event)"
           [suggestions]="suggestions()"
           (completeMethod)="onComplete($event)"
-          field="name"
           placeholder="Search country…"
           [minLength]="1"
           [forceSelection]="true"

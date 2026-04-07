@@ -30,3 +30,4 @@ dist
 .idea/*
 .run/
 .vscode/*
+.claude

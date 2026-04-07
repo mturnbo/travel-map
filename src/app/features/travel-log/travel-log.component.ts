@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AutoCompleteModule, AutoCompleteCompleteEvent } from 'primeng/autocomplete';
+import { AutoCompleteModule, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from 'primeng/autocomplete';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ButtonModule } from 'primeng/button';
@@ -50,12 +50,14 @@ export class TravelLogComponent {
   readonly selectedIdChange = output<string | null>();
 
   // ── Form state ──────────────────────────────────────────────────────────────
-  readonly editMode       = signal(false);
-  readonly formCountry    = signal<CountryInfo | null>(null);
-  readonly formYear       = signal<number | null>(null);
-  readonly formMonth      = signal<number | null>(null);
-  readonly formNotes      = signal('');
-  readonly suggestions    = signal<CountryInfo[]>([]);
+  readonly editMode        = signal(false);
+  readonly formCountry     = signal<CountryInfo | null>(null);
+  /** String bound to the autocomplete input — always a plain string, never an object. */
+  readonly formCountryInput = signal('');
+  readonly formYear        = signal<number | null>(null);
+  readonly formMonth       = signal<number | null>(null);
+  readonly formNotes       = signal('');
+  readonly suggestions     = signal<CountryInfo[]>([]);
 
   // ── View-model helpers ───────────────────────────────────────────────────────
   readonly yearOptions  = YEAR_OPTIONS;
@@ -96,7 +98,9 @@ export class TravelLogComponent {
     } else {
       // Unvisited country clicked on map → switch to add with pre-fill
       this.editMode.set(false);
-      this.formCountry.set(COUNTRY_MAP.get(id) ?? null);
+      const country = COUNTRY_MAP.get(id) ?? null;
+      this.formCountry.set(country);
+      this.formCountryInput.set(country?.name ?? '');
       this.formYear.set(null);
       this.formMonth.set(null);
       this.formNotes.set('');
@@ -111,6 +115,27 @@ export class TravelLogComponent {
         c.name.toLowerCase().includes(q) && !this.travelService.isVisited(c.id)
       )
     );
+  }
+
+  /**
+   * PrimeNG 21 emits the full object through (ngModelChange) after selection.
+   * We intercept it here: if it's an object, extract the name for display and
+   * store nothing (the real object is captured via (onSelect)); if it's a string
+   * the user is still typing — clear the stored country.
+   */
+  onCountryInputChange(value: CountryInfo | string | null): void {
+    if (value && typeof value === 'object') {
+      this.formCountryInput.set(value.name);
+    } else {
+      this.formCountryInput.set(value ?? '');
+      this.formCountry.set(null);
+    }
+  }
+
+  onCountrySelect(event: AutoCompleteSelectEvent): void {
+    const country = event.value as CountryInfo;
+    this.formCountry.set(country);
+    this.formCountryInput.set(country.name);
   }
 
   // ── List click ───────────────────────────────────────────────────────────────
@@ -158,6 +183,7 @@ export class TravelLogComponent {
   private resetForm(): void {
     this.editMode.set(false);
     this.formCountry.set(null);
+    this.formCountryInput.set('');
     this.formYear.set(null);
     this.formMonth.set(null);
     this.formNotes.set('');
