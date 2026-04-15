@@ -15,7 +15,8 @@ import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ButtonModule } from 'primeng/button';
 import { TravelService } from '../../core/services/travel.service';
-import { CountryInfo, TravelEntry } from '../../core/models/country.model';
+import { CountryInfo } from '../../core/models/country.model';
+import { TravelEntry } from '../../core/models/travel.model';
 import { COUNTRIES, COUNTRY_MAP, MONTH_NAMES, flagEmoji } from '../../core/data/countries.data';
 
 interface YearOption  { label: string; value: number }

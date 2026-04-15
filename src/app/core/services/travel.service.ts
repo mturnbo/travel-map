@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { TravelEntry } from '../models/country.model';
+import { TravelEntry } from '../../core/models/travel.model';
 
 const STORAGE_KEY = 'travel-map-entries-v2';
 
